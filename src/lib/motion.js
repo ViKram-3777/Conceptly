@@ -52,4 +52,14 @@ export const useSmoothScroll = (locked) => {
   }, [locked, reduced]);
 };
 
+export const scrollToId = (id) => {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+  else target.scrollIntoView();
+  // Move keyboard focus with the view, as a normal anchor link would
+  target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+};
+
 export { gsap, ScrollTrigger };
