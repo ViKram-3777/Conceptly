@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -60,6 +60,22 @@ export const scrollToId = (id) => {
   // Move keyboard focus with the view, as a normal anchor link would
   target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
+};
+
+// True while the element is near the screen. Used to load and to pause heavy parts.
+export const useInView = (margin = "0px") => {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin: margin,
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [margin]);
+
+  return [ref, inView];
 };
 
 export { gsap, ScrollTrigger };
