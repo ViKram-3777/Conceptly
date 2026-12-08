@@ -1,6 +1,8 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,5 +24,32 @@ export const prefersReducedMotion = reducedStore.get;
 export const useReducedMotion = () =>
   useSyncExternalStore(reducedStore.subscribe, reducedStore.get);
 export const useFinePointer = () => useSyncExternalStore(fineStore.subscribe, fineStore.get);
+
+let lenis = null;
+
+// Smooth scrolling, driven by GSAP's clock so scroll effects never drift from it.
+export const useSmoothScroll = (locked) => {
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced) return;
+    lenis = new Lenis({ lerp: 0.12 });
+    const raf = (time) => lenis?.raf(time * 1000);
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(raf);
+      lenis.destroy();
+      lenis = null;
+    };
+  }, [reduced]);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = locked ? "hidden" : "";
+    if (locked) lenis?.stop();
+    else lenis?.start();
+  }, [locked, reduced]);
+};
 
 export { gsap, ScrollTrigger };
