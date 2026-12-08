@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-ink font-sans text-fog antialiased;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+::selection {
+  @apply bg-tangerine text-ink;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+section:focus {
+  outline: none;
+}
