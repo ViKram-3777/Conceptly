@@ -36,3 +36,17 @@ section:focus {
 .has-cursor *:not(input, textarea) {
   cursor: none !important;
 }
+
+@layer components {
+  .display {
+    font-weight: 850;
+    font-stretch: 118%;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .shell {
+    @apply mx-auto w-full max-w-[90rem] px-5 md:px-10;
+  }
+}
