@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Text colour that sits on the current hero scene; Hero.jsx updates it */
+  --scene-ink: #10131a;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
