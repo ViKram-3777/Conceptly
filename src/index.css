@@ -49,4 +49,28 @@ section:focus {
   .shell {
     @apply mx-auto w-full max-w-[90rem] px-5 md:px-10;
   }
+
+  /* Buttons stretch their letters on hover. The hidden copy holds the widest width. */
+  .btn {
+    @apply inline-grid place-items-center rounded-2xl px-6 py-4 text-base font-bold leading-none;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .btn > span,
+  .btn::after {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  .btn > span {
+    font-stretch: 100%;
+    transition: font-stretch 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .btn::after {
+    content: attr(data-text);
+    font-stretch: 125%;
+    visibility: hidden;
+  }
+  .btn:hover > span,
+  .btn:focus-visible > span {
+    font-stretch: 125%;
+  }
 }
