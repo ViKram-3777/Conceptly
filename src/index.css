@@ -30,3 +30,9 @@ body {
 section:focus {
   outline: none;
 }
+
+/* The custom cursor hides the native one, except where the native one is useful */
+.has-cursor,
+.has-cursor *:not(input, textarea) {
+  cursor: none !important;
+}

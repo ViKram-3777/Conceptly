@@ -1,3 +1,4 @@
+import Cursor from "./components/Cursor";
 import Navbar from "./components/Navbar";
 
 const App = () => {
@@ -7,6 +8,7 @@ const App = () => {
       <main>
         <div className="h-[200vh]" />
       </main>
+      <Cursor />
     </>
   );
 };
