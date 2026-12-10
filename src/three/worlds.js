@@ -1,7 +1,9 @@
 import {
+  BufferGeometry,
   CanvasTexture,
   Color,
   DirectionalLight,
+  Float32BufferAttribute,
   Group,
   HemisphereLight,
   InstancedMesh,
@@ -151,9 +153,77 @@ const stacking = (group, lite) => {
   };
 };
 
+// A closed band whose cross-section makes a full turn on its way around the ring
+const twistedBand = (along, across) => {
+  const points = [];
+  const uvs = [];
+  const index = [];
+  for (let i = 0; i <= along; i++) {
+    const a = (i / along) * Math.PI * 2;
+    const radius = 1.95 + Math.sin(a * 3) * 0.16;
+    const lift = Math.cos(a * 2) * 0.3;
+    for (let j = 0; j <= across; j++) {
+      const b = (j / across) * Math.PI * 2;
+      const x = Math.cos(b) * 0.62;
+      const y = Math.sin(b) * 0.17;
+      const out = x * Math.cos(a * 2) - y * Math.sin(a * 2);
+      const depth = x * Math.sin(a * 2) + y * Math.cos(a * 2);
+      points.push(Math.cos(a) * (radius + out), Math.sin(a) * (radius + out), depth + lift);
+      uvs.push(i / along, j / across);
+      if (i < along && j < across) {
+        const p = i * (across + 1) + j;
+        index.push(p, p + across + 1, p + 1, p + across + 1, p + across + 2, p + 1);
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(points, 3));
+  geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+};
+
+const looping = (group, lite) => {
+  const flow = { value: 0 };
+  const material = plastic("#ffffff", 0.2);
+  material.defines = { USE_UV: "" };
+  material.side = 2;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uFlow = flow;
+    shader.uniforms.uStripes = { value: [FOG, TANGERINE, INK].map((c) => new Color(c)) };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uFlow;\nuniform vec3 uStripes[3];")
+      .replace(
+        "#include <color_fragment>",
+        `float band = fract(vUv.x * 12.0 + uFlow) * 3.0;
+         float soft = fwidth(vUv.x * 36.0);
+         vec3 stripe = mix(uStripes[0], uStripes[1], smoothstep(1.0 - soft, 1.0, band));
+         stripe = mix(stripe, uStripes[2], smoothstep(2.0 - soft, 2.0, band));
+         stripe = mix(stripe, uStripes[0], smoothstep(3.0 - soft, 3.0, band));
+         diffuseColor.rgb = stripe;`
+      );
+  };
+  const mesh = new Mesh(twistedBand(lite ? 200 : 360, lite ? 24 : 40), material);
+  group.add(mesh);
+
+  let travelled = 0;
+  let last = 0;
+  return (time, pointer, energy) => {
+    const speed = 0.35 + energy * 4 + Math.min(1.2, Math.abs(pointer.x) * 0.3);
+    travelled += Math.min(0.05, time - last) * speed;
+    last = time;
+    flow.value = -travelled;
+    mesh.rotation.z = time * 0.1;
+    mesh.rotation.x = Math.sin(time * 0.4) * 0.25 + pointer.y * 0.08;
+    mesh.rotation.y = Math.cos(time * 0.35) * 0.25 + pointer.x * 0.08;
+  };
+};
+
 export const WORLD_SETUP = [
   { word: "THINK", ground: TANGERINE, ink: INK, build: thinking },
   { word: "STACK", ground: KELP, ink: SKY, build: stacking },
+  { word: "LOOP", ground: SKY, ink: INK, build: looping },
 ];
 
 export const createWorld = ({ word, ground, ink, build }, { lite, environment }) => {
