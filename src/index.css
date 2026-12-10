@@ -73,4 +73,10 @@ section:focus {
   .btn:focus-visible > span {
     font-stretch: 125%;
   }
+
+  .word {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    backface-visibility: hidden;
+  }
 }
