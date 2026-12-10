@@ -16,6 +16,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 // Four small 3D worlds for the hero. Each one is a ring, so the preview tile
 // can sit in the middle without covering anything.
@@ -99,8 +100,60 @@ const thinking = (group, lite) => {
   };
 };
 
+const stacking = (group, lite) => {
+  const rings = lite ? [1.35, 1.8, 2.25] : [1.3, 1.62, 1.94, 2.26, 2.58];
+  const slots = rings.flatMap((radius, ring) => {
+    const total = Math.floor((radius * Math.PI * 2) / (lite ? 0.36 : 0.29));
+    return Array.from({ length: total }, (_, i) => ({ radius, ring, angle: (i / total) * Math.PI * 2 }));
+  });
+  const size = lite ? 0.27 : 0.22;
+  const mesh = new InstancedMesh(
+    new RoundedBoxGeometry(size, 1, size, 2, 0.04).translate(0, 0.5, 0),
+    plastic("#ffffff", 0.35),
+    slots.length
+  );
+  const low = new Color("#2F9E7E");
+  const high = new Color(FOG);
+  const hot = new Color(TANGERINE);
+  const color = new Color();
+  const stage = new Group();
+  stage.rotation.x = 0.95;
+  stage.position.y = -0.15;
+  stage.add(mesh);
+  group.add(stage);
+
+  const matrix = new Matrix4();
+  const turn = new Quaternion();
+  const up = new Vector3(0, 1, 0);
+  const position = new Vector3();
+  const scale = new Vector3();
+
+  return (time, pointer, energy) => {
+    stage.rotation.y = time * 0.08;
+    const aim = Math.atan2(-pointer.y, pointer.x) - stage.rotation.y;
+    const reach = Math.min(1, Math.hypot(pointer.x, pointer.y) / 1.5);
+    slots.forEach((slot, i) => {
+      const wave =
+        Math.sin(slot.angle * 3 + time * 1.1 + slot.ring * 0.5) * 0.5 +
+        Math.sin(slot.angle * 5 - time * 0.8) * 0.3;
+      const lift = Math.max(0, Math.cos(slot.angle + aim)) ** 8 * reach;
+      const height = 0.16 + Math.max(0, wave + 0.5) * 0.62 + lift * 0.9 + energy * 0.8;
+      position.set(Math.cos(slot.angle) * slot.radius, 0, Math.sin(slot.angle) * slot.radius);
+      turn.setFromAxisAngle(up, -slot.angle);
+      scale.set(1, height, 1);
+      mesh.setMatrixAt(i, matrix.compose(position, turn, scale));
+      color.lerpColors(low, high, Math.min(1, height * 0.85));
+      if (height > 1.02) color.lerp(hot, Math.min(1, (height - 1.02) * 5));
+      mesh.setColorAt(i, color);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.needsUpdate = true;
+  };
+};
+
 export const WORLD_SETUP = [
   { word: "THINK", ground: TANGERINE, ink: INK, build: thinking },
+  { word: "STACK", ground: KELP, ink: SKY, build: stacking },
 ];
 
 export const createWorld = ({ word, ground, ink, build }, { lite, environment }) => {
