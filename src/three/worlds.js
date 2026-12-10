@@ -1,11 +1,15 @@
 import {
   BufferGeometry,
   CanvasTexture,
+  CapsuleGeometry,
   Color,
+  ConeGeometry,
   DirectionalLight,
+  ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
   HemisphereLight,
+  IcosahedronGeometry,
   InstancedMesh,
   Matrix4,
   Mesh,
@@ -14,8 +18,10 @@ import {
   PlaneGeometry,
   Quaternion,
   Scene,
+  Shape,
   SphereGeometry,
   SRGBColorSpace,
+  TorusGeometry,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -220,10 +226,63 @@ const looping = (group, lite) => {
   };
 };
 
+const starShape = () => {
+  const shape = new Shape();
+  for (let i = 0; i < 10; i++) {
+    const radius = i % 2 ? 0.26 : 0.55;
+    const angle = (i / 10) * Math.PI * 2 + Math.PI / 2;
+    shape[i ? "lineTo" : "moveTo"](Math.cos(angle) * radius, Math.sin(angle) * radius);
+  }
+  shape.closePath();
+  const bevel = { depth: 0.14, bevelSize: 0.09, bevelThickness: 0.09, bevelSegments: 5 };
+  return new ExtrudeGeometry(shape, bevel).center();
+};
+
+const shaping = (group) => {
+  const parts = [
+    [new RoundedBoxGeometry(0.85, 0.85, 0.85, 5, 0.16), TANGERINE],
+    [new SphereGeometry(0.5, 40, 28), KELP],
+    [new TorusGeometry(0.4, 0.19, 24, 48), FOG],
+    [starShape(), INK],
+    [new CapsuleGeometry(0.27, 0.55, 10, 28), SKY],
+    [new IcosahedronGeometry(0.56, 0), TANGERINE],
+    [new TorusGeometry(0.4, 0.19, 24, 48), KELP],
+    [new ConeGeometry(0.5, 0.85, 40), FOG],
+    [new RoundedBoxGeometry(0.75, 0.75, 0.75, 5, 0.16), INK],
+  ];
+  const meshes = parts.map(([geometry, color], i) => {
+    const mesh = new Mesh(geometry, plastic(color, 0.24));
+    mesh.material.flatShading = geometry.type === "IcosahedronGeometry";
+    mesh.userData = { angle: (i / parts.length) * Math.PI * 2, spin: i, size: 1 };
+    group.add(mesh);
+    return mesh;
+  });
+
+  return (time, pointer, energy) => {
+    meshes.forEach((mesh, i) => {
+      const data = mesh.userData;
+      const angle = data.angle - time * 0.14;
+      const radius = 2.02 + Math.sin(time * 0.7 + i * 2.1) * 0.16 + energy * 0.5;
+      mesh.position.set(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius,
+        Math.sin(time * 0.6 + i * 1.7) * 0.45
+      );
+      const gap = Math.hypot(mesh.position.x - pointer.x, mesh.position.y - pointer.y);
+      const near = Math.max(0, 1 - gap / 1.2);
+      data.spin += 0.006 + near * 0.09 + energy * 0.12;
+      data.size += (1 + near * 0.4 - data.size) * 0.12;
+      mesh.rotation.set(data.spin * 0.8, data.spin, data.spin * 0.3);
+      mesh.scale.setScalar(data.size);
+    });
+  };
+};
+
 export const WORLD_SETUP = [
   { word: "THINK", ground: TANGERINE, ink: INK, build: thinking },
   { word: "STACK", ground: KELP, ink: SKY, build: stacking },
   { word: "LOOP", ground: SKY, ink: INK, build: looping },
+  { word: "SHAPE", ground: PETAL, ink: TANGERINE, build: shaping },
 ];
 
 export const createWorld = ({ word, ground, ink, build }, { lite, environment }) => {
