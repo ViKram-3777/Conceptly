@@ -1,11 +1,24 @@
+import { useCallback, useState } from "react";
 import Cursor from "./components/Cursor";
+import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
+import { useSmoothScroll } from "./lib/motion";
+import Hero from "./sections/Hero";
 
 const App = () => {
+  const [progress, setProgress] = useState(0.1);
+  const [ready, setReady] = useState(false);
+  useSmoothScroll(!ready);
+
+  const onProgress = useCallback((value) => setProgress((last) => Math.max(last, value)), []);
+  const onDone = useCallback(() => setReady(true), []);
+
   return (
     <>
+      {!ready && <Loader progress={progress} onDone={onDone} />}
       <Navbar />
       <main>
+        <Hero onProgress={onProgress} ready={ready} />
         <div className="h-[200vh]" />
       </main>
       <Cursor />
