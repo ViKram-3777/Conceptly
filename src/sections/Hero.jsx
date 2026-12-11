@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Magnetic from "../components/Magnetic";
-import { gsap, prefersReducedMotion, scrollToId } from "../lib/motion";
+import { gsap, prefersReducedMotion, scrollToId, useReducedMotion } from "../lib/motion";
 import { blip } from "../lib/sound";
 
 const SCENES = [
@@ -12,7 +12,7 @@ const SCENES = [
 
 const tileSize = (width, height) => Math.round(Math.min(190, width * 0.32, height * 0.24));
 
-const Hero = ({ onProgress }) => {
+const Hero = ({ onProgress, ready }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const tileRef = useRef(null);
@@ -20,6 +20,7 @@ const Hero = ({ onProgress }) => {
   const busyRef = useRef(false);
   const [scene, setScene] = useState(0);
   const [broken, setBroken] = useState(false);
+  const reduced = useReducedMotion();
   const next = SCENES[(scene + 1) % SCENES.length];
 
   useEffect(() => {
@@ -105,6 +106,17 @@ const Hero = ({ onProgress }) => {
       cleanup();
     };
   }, [onProgress]);
+
+  // Entrance, once the loader has cleared
+  useEffect(() => {
+    if (!ready || reduced) return;
+    const context = gsap.context(() => {
+      gsap.from(".hero-in", { y: 46, opacity: 0, duration: 0.9, stagger: 0.09, ease: "power3.out" });
+    }, rootRef);
+    const tile = stageRef.current?.tile;
+    if (tile) gsap.from(tile, { size: 0, duration: 1.3, delay: 0.3, ease: "elastic.out(1, 0.55)" });
+    return () => context.revert();
+  }, [ready, reduced]);
 
   const advance = useCallback(() => {
     const stage = stageRef.current;
