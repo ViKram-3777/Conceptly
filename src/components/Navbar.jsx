@@ -40,7 +40,7 @@ const Navbar = () => {
       <nav
         aria-label="Main"
         className={`flex items-center justify-between rounded-2xl py-1.5 pl-3 pr-1.5 transition-colors duration-500 md:pl-4 ${
-          floating ? "bg-ink text-fog" : "text-[color:var(--scene-ink)]"
+          floating ? "bg-white text-ink" : "text-[color:var(--scene-ink)]"
         }`}
       >
         <a href="#top" onClick={go("top")} aria-label="Conceptly, back to top">
