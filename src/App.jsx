@@ -3,6 +3,7 @@ import Cursor from "./components/Cursor";
 import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
 import { useSmoothScroll } from "./lib/motion";
+import Explore from "./sections/Explore";
 import Hero from "./sections/Hero";
 import Morph from "./sections/Morph";
 
@@ -21,6 +22,7 @@ const App = () => {
       <main>
         <Hero onProgress={onProgress} ready={ready} />
         <Morph />
+        <Explore />
       </main>
       <Cursor />
     </>
