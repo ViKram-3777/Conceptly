@@ -90,3 +90,20 @@ section:focus {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Light that follows the cursor across a card */
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    22rem circle at var(--x, 50%) var(--y, 50%),
+    rgb(255 255 255 / 0.5),
+    transparent 70%
+  );
+}
+.group:hover > .glow {
+  opacity: 1;
+}
