@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import RevealHeading from "../components/RevealHeading";
 import TiltCard from "../components/TiltCard";
 import NeuralDemo from "../demos/NeuralDemo";
+import WebDemo from "../demos/WebDemo";
 import { gsap, useReducedMotion } from "../lib/motion";
 
 const CARDS = [
@@ -11,6 +12,13 @@ const CARDS = [
     Demo: NeuralDemo,
     look: "bg-petal text-ink",
     span: "lg:col-span-7 lg:row-span-2",
+  },
+  {
+    title: "Web",
+    text: "One page, every screen. Drag the handle to squeeze it.",
+    Demo: WebDemo,
+    look: "bg-sky text-ink",
+    span: "lg:col-span-5",
   },
 ];
 

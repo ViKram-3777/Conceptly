@@ -107,3 +107,72 @@ section:focus {
 .group:hover > .glow {
   opacity: 1;
 }
+
+/* Web demo: a tiny page that rearranges itself with container queries */
+.mini-page {
+  container-type: inline-size;
+}
+.mini-layout {
+  display: grid;
+  height: 100%;
+  gap: 0.5rem;
+  grid-template: auto 1.4fr 1fr 1fr 1fr / minmax(0, 1fr);
+}
+.mini-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+.mini-nav b {
+  margin-right: auto;
+}
+.mini-nav i {
+  width: 0.9rem;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: #10131a;
+  transition: width 0.3s;
+}
+.mini-nav i + i {
+  display: none;
+}
+.mini-hero {
+  display: flex;
+  align-items: end;
+  border-radius: 0.75rem;
+  background: #8fc7ff;
+  padding: 0.6rem;
+  font-size: clamp(0.7rem, 7cqi, 1.7rem);
+  font-weight: 850;
+  font-stretch: 115%;
+  line-height: 1;
+}
+.mini-card {
+  border-radius: 0.75rem;
+  min-height: 1rem;
+}
+@container (min-width: 12rem) {
+  .mini-nav i + i {
+    display: block;
+  }
+  .mini-layout {
+    grid-template: auto 1.6fr 1fr / 1fr 1fr 1fr;
+  }
+  .mini-nav,
+  .mini-hero {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 21rem) {
+  .mini-layout {
+    grid-template: auto 1fr 1fr 1fr / 2.2fr 1fr;
+  }
+  .mini-hero {
+    grid-column: 1;
+    grid-row: 2 / -1;
+  }
+  .mini-nav i {
+    width: 2.2rem;
+  }
+}
