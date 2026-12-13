@@ -11,7 +11,7 @@ import { gsap, useReducedMotion } from "../lib/motion";
 const CARDS = [
   {
     title: "AI",
-    text: "This network is learning to tell orange from green while you watch. Click the map to add dots and make its job harder.",
+    text: "This network is learning to tell orange from green while you watch. Add dots to the map to make its job harder.",
     Demo: NeuralDemo,
     look: "bg-petal text-ink",
     span: "lg:col-span-7 lg:row-span-2",
