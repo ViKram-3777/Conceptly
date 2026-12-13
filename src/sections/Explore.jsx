@@ -3,6 +3,7 @@ import RevealHeading from "../components/RevealHeading";
 import TiltCard from "../components/TiltCard";
 import DataDemo from "../demos/DataDemo";
 import NeuralDemo from "../demos/NeuralDemo";
+import SolidDemo from "../demos/SolidDemo";
 import WebDemo from "../demos/WebDemo";
 import { gsap, useReducedMotion } from "../lib/motion";
 
@@ -26,6 +27,13 @@ const CARDS = [
     text: "Draw a week of visitors. The maths keeps up.",
     Demo: DataDemo,
     look: "bg-fog text-ink",
+    span: "lg:col-span-5",
+  },
+  {
+    title: "3D",
+    text: "Grab it, throw it, change what it's made of.",
+    Demo: SolidDemo,
+    look: "bg-kelp text-fog",
     span: "lg:col-span-5",
   },
 ];
