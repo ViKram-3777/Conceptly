@@ -1,0 +1,46 @@
+import Tasks from "./Tasks";
+
+// `icon` is an SVG path drawn on a 24 x 24 grid
+export const BLOCKS = {
+  tasks: { title: "Tasks", short: "Tasks", Block: Tasks, icon: "M4 7l2 2 3-4M4 17l2 2 3-4M13 7h7M13 17h7" },
+};
+
+export const ACCENTS = [
+  { name: "Tangerine", color: "#FF5A1F", on: "#10131A" },
+  { name: "Kelp", color: "#0F4D3F", on: "#FFFFFF" },
+  { name: "Sky", color: "#8FC7FF", on: "#10131A" },
+  { name: "Petal", color: "#FFB3D1", on: "#10131A" },
+  { name: "Ink", color: "#10131A", on: "#FFFFFF" },
+];
+
+const MAX_NAME = 18;
+
+export const DEFAULT_APP = { name: "Weekend kit", accent: 0, corners: 16, wide: false, blocks: ["tasks"] };
+
+// The whole app fits in the link: #app=Weekend+kit&color=0&corners=16&blocks=tasks.timer
+export const toLink = (app) =>
+  `#${new URLSearchParams({
+    app: app.name,
+    color: app.accent,
+    corners: app.corners,
+    ...(app.wide && { wide: 1 }),
+    blocks: app.blocks.join("."),
+  })}`;
+
+export const fromLink = (hash) => {
+  const params = new URLSearchParams(hash.slice(1));
+  if (!params.has("app")) return null;
+  // Anyone can edit a link, so keep only values that make sense
+  const accent = Number(params.get("color"));
+  const corners = Number(params.get("corners"));
+  const blocks = (params.get("blocks") ?? "").split(".").filter((id) => Object.hasOwn(BLOCKS, id));
+  return {
+    name: params.get("app").slice(0, MAX_NAME),
+    accent: ACCENTS[accent] ? accent : 0,
+    corners: corners >= 0 && corners <= 28 ? corners : 16,
+    wide: params.get("wide") === "1",
+    blocks: [...new Set(blocks)],
+  };
+};
+
+export { MAX_NAME };
