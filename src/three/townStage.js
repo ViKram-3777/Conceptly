@@ -219,6 +219,8 @@ export const createTownStage = (canvas) => {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       distance = MathUtils.clamp(1.35 / camera.aspect, 1, 1.45);
+      scene.fog.near = 26 * distance;
+      scene.fog.far = 62 * distance;
     },
     render(time) {
       const p = this.progress;
