@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import RevealHeading from "../components/RevealHeading";
 import TiltCard from "../components/TiltCard";
 import DataDemo from "../demos/DataDemo";
+import FlowDemo from "../demos/FlowDemo";
 import NeuralDemo from "../demos/NeuralDemo";
 import SolidDemo from "../demos/SolidDemo";
 import WebDemo from "../demos/WebDemo";
@@ -35,6 +36,13 @@ const CARDS = [
     Demo: SolidDemo,
     look: "bg-kelp text-fog",
     span: "lg:col-span-5",
+  },
+  {
+    title: "Automation",
+    text: "Type a messy name and let three steps sort it out. Switch one off to see what breaks.",
+    Demo: FlowDemo,
+    look: "bg-tangerine text-ink",
+    span: "lg:col-span-7",
   },
 ];
 
