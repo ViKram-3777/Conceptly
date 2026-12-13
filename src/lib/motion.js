@@ -52,6 +52,25 @@ export const useSmoothScroll = (locked) => {
   }, [locked, reduced]);
 };
 
+// The page grows and shrinks as blocks are added, so scroll effects must measure again
+export const useScrollRefresh = () => {
+  useEffect(() => {
+    let timer;
+    let height = document.body.offsetHeight;
+    const observer = new ResizeObserver(() => {
+      if (document.body.offsetHeight === height) return;
+      height = document.body.offsetHeight;
+      clearTimeout(timer);
+      timer = setTimeout(() => ScrollTrigger.refresh(true), 250);
+    });
+    observer.observe(document.body);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
+};
+
 export const scrollToId = (id) => {
   const target = document.getElementById(id);
   if (!target) return;
