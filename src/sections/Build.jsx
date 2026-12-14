@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flip } from "gsap/Flip";
-import { ACCENTS, BLOCKS, DEFAULT_APP, fromLink, MAX_NAME } from "../blocks";
+import { ACCENTS, BLOCKS, DEFAULT_APP, fromLink, MAX_NAME, toLink } from "../blocks";
 import RevealHeading from "../components/RevealHeading";
 import { gsap, prefersReducedMotion } from "../lib/motion";
 import { blip } from "../lib/sound";
@@ -27,6 +27,7 @@ const Icon = ({ path, className = "size-6" }) => (
 
 const Build = () => {
   const [app, setApp] = useState(() => fromLink(window.location.hash) ?? DEFAULT_APP);
+  const [copied, setCopied] = useState("");
   const previewRef = useRef(null);
   const paletteRef = useRef(null);
   const before = useRef(null);
@@ -39,6 +40,7 @@ const Build = () => {
       ids: app.blocks,
     };
     setApp((old) => ({ ...old, ...patch }));
+    setCopied("");
   };
 
   useLayoutEffect(() => {
@@ -116,6 +118,17 @@ const Build = () => {
       accent: Math.floor(Math.random() * ACCENTS.length),
       corners: pick([0, 8, 16, 28]),
     });
+  };
+
+  const copy = async () => {
+    const link = `${window.location.origin}${window.location.pathname}${toLink(app)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied("Link copied. It opens this exact app.");
+    } catch {
+      window.history.replaceState(null, "", toLink(app));
+      setCopied("Your browser blocked copying, so the link is in the address bar.");
+    }
   };
 
   return (
@@ -220,7 +233,13 @@ const Build = () => {
                 <button type="button" className="btn bg-tangerine text-ink" data-text="Surprise me" onClick={surprise}>
                   <span>Surprise me</span>
                 </button>
+                <button type="button" className="btn bg-ink text-fog" data-text="Copy link to this app" onClick={copy}>
+                  <span>Copy link to this app</span>
+                </button>
               </div>
+              <p aria-live="polite" className="mt-3 min-h-[1.5rem] text-sm font-semibold">
+                {copied}
+              </p>
             </div>
           </div>
 
