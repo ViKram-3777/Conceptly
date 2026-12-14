@@ -1,6 +1,7 @@
 import Beats from "./Beats";
 import Poll from "./Poll";
 import Sketch from "./Sketch";
+import Split from "./Split";
 import Tasks from "./Tasks";
 import Timer from "./Timer";
 
@@ -11,6 +12,7 @@ export const BLOCKS = {
   poll: { title: "Poll", short: "Poll", Block: Poll, icon: "M4 5h15M4 12h9M4 19h12" },
   sketch: { title: "Sketchpad", short: "Sketch", Block: Sketch, icon: "M3 17c4-9 6-9 7-4s4 5 5 0 3-5 6-4" },
   beats: { title: "Beat maker", short: "Beats", Block: Beats, icon: "M5 20V10M10 20V4M15 20v-7M20 20V8" },
+  split: { title: "Bill splitter", short: "Split", Block: Split, icon: "M12 3v18M4 8l-2 4 2 4M20 8l2 4-2 4M7 12h10" },
 };
 
 export const ACCENTS = [
