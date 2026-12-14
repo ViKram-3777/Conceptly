@@ -7,6 +7,9 @@ import { blip } from "../lib/sound";
 
 gsap.registerPlugin(Flip);
 
+const NAMES = ["Tuesday club", "Small plans", "Pocket office", "Snack bureau", "Good enough", "Night shift"];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
 const Icon = ({ path, className = "size-6" }) => (
   <svg
     viewBox="0 0 24 24"
@@ -104,6 +107,17 @@ const Build = () => {
     change({ blocks });
   };
 
+  const surprise = () => {
+    const blocks = gsap.utils.shuffle(Object.keys(BLOCKS)).slice(0, 3);
+    blip(3);
+    change({
+      blocks,
+      name: pick(NAMES.filter((name) => name !== app.name)),
+      accent: Math.floor(Math.random() * ACCENTS.length),
+      corners: pick([0, 8, 16, 28]),
+    });
+  };
+
   return (
     <section id="build" aria-label="Build it" className="bg-fog py-28 text-ink md:py-40">
       <div className="shell">
@@ -198,6 +212,14 @@ const Build = () => {
                     </button>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            <div className="order-3">
+              <div className="flex flex-wrap gap-2.5">
+                <button type="button" className="btn bg-tangerine text-ink" data-text="Surprise me" onClick={surprise}>
+                  <span>Surprise me</span>
+                </button>
               </div>
             </div>
           </div>
