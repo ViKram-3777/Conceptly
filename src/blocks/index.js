@@ -1,4 +1,5 @@
 import Poll from "./Poll";
+import Sketch from "./Sketch";
 import Tasks from "./Tasks";
 import Timer from "./Timer";
 
@@ -7,6 +8,7 @@ export const BLOCKS = {
   tasks: { title: "Tasks", short: "Tasks", Block: Tasks, icon: "M4 7l2 2 3-4M4 17l2 2 3-4M13 7h7M13 17h7" },
   timer: { title: "Timer", short: "Timer", Block: Timer, icon: "M12 8v5l3 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16" },
   poll: { title: "Poll", short: "Poll", Block: Poll, icon: "M4 5h15M4 12h9M4 19h12" },
+  sketch: { title: "Sketchpad", short: "Sketch", Block: Sketch, icon: "M3 17c4-9 6-9 7-4s4 5 5 0 3-5 6-4" },
 };
 
 export const ACCENTS = [
