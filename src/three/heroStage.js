@@ -167,15 +167,16 @@ export const createHeroStage = async (canvas, { lite, onProgress }) => {
       resizeTargets();
       return current;
     },
-    render(time) {
+    render(time, still = false) {
       frame++;
       adapt(this, time);
       pointer.lerp(aim, 0.1);
       const back = worlds[current];
       const front = worlds[nextIndex()];
       back.update(time, pointer);
-      // The small preview looks the same at half the frame rate, for half the work
-      const drawFront = expanding || (tile.size > 0 && frame % 2 === 0);
+      // The small preview looks the same at half the frame rate, for half the work.
+      // `still` is for a single picture, when motion is reduced
+      const drawFront = expanding || (tile.size > 0 && (still || frame % 2 === 0));
       if (drawFront) front.update(time, pointer);
       renderer.setRenderTarget(targets[0]);
       renderer.render(back.scene, camera);

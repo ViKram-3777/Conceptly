@@ -55,7 +55,7 @@ const Hero = ({ onProgress, ready }) => {
         const { clientWidth, clientHeight } = root;
         stage.resize(clientWidth, clientHeight);
         if (!busyRef.current) stage.tile.size = tileSize(clientWidth, clientHeight);
-        if (prefersReducedMotion()) stage.render(2);
+        if (prefersReducedMotion()) stage.render(2, true);
       };
       const move = (event) => {
         const box = root.getBoundingClientRect();
@@ -126,7 +126,7 @@ const Hero = ({ onProgress, ready }) => {
     if (!stage) return setScene(upcoming);
     if (prefersReducedMotion()) {
       stage.endExpand();
-      stage.render(2);
+      stage.render(2, true);
       return setScene(upcoming);
     }
 
