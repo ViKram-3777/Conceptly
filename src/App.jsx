@@ -4,6 +4,7 @@ import Loader from "./components/Loader";
 import Navbar from "./components/Navbar";
 import { scrollToId, useScrollRefresh, useSmoothScroll } from "./lib/motion";
 import Build from "./sections/Build";
+import Closing from "./sections/Closing";
 import Explore from "./sections/Explore";
 import Hero from "./sections/Hero";
 import Morph from "./sections/Morph";
@@ -31,6 +32,7 @@ const App = () => {
         <Morph />
         <Explore />
         <Build />
+        <Closing />
       </main>
       <Cursor />
     </>
