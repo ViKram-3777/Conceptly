@@ -57,7 +57,7 @@ const SolidDemo = () => {
         className="h-0 min-h-[16rem] flex-1 touch-pan-y rounded-2xl"
       />
       {status === "failed" && <p className="text-sm">This demo needs WebGL, which is turned off here.</p>}
-      <div className="flex flex-wrap gap-2 text-sm font-bold">
+      <div className={`flex flex-wrap gap-2 text-sm font-bold ${status === "failed" ? "hidden" : ""}`}>
         <button
           type="button"
           className="rounded-xl bg-fog px-3.5 py-3 leading-none text-ink hover:bg-white"
