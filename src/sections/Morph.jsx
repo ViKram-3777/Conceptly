@@ -29,6 +29,8 @@ const Morph = () => {
   useEffect(() => {
     if (reduced) return;
     const context = gsap.context(() => {
+      const words = endRef.current.children;
+      gsap.set(words, { yPercent: 110, rotateX: -90, opacity: 0, transformPerspective: 700 });
       const cut = window.innerWidth < 768 ? CUT_NARROW : CUT;
       gsap
         .timeline({
@@ -59,18 +61,15 @@ const Morph = () => {
           },
           0.05
         )
-        .fromTo(
-          endRef.current.children,
-          { yPercent: 110, rotateX: -90, opacity: 0 },
+        .to(
+          words,
           {
             yPercent: 0,
             rotateX: 0,
             opacity: 1,
-            transformPerspective: 700,
             stagger: 0.03,
             duration: 0.14,
             ease: "power2.out",
-            immediateRender: true,
           },
           0.74
         )
