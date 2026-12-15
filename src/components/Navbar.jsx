@@ -52,7 +52,7 @@ const Navbar = () => {
               key={link.id}
               href={`#${link.id}`}
               onClick={go(link.id)}
-              className="whitespace-nowrap px-2.5 py-3 text-[0.95rem] underline-offset-4 hover:underline md:px-4"
+              className="whitespace-nowrap px-2.5 py-3 text-[0.95rem] max-[359px]:px-1.5 max-[359px]:text-sm underline-offset-4 hover:underline md:px-4"
             >
               {link.label}
             </a>
