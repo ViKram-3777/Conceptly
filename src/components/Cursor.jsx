@@ -46,12 +46,24 @@ const Cursor = () => {
       ringY(event.clientY);
       setMode(event.target);
     };
+    // Scrolling slides new things under a cursor that hasn't moved, so look again
+    let waiting;
+    const scroll = () => {
+      clearTimeout(waiting);
+      waiting = setTimeout(() => {
+        const under = document.elementFromPoint(gsap.getProperty(dot, "x"), gsap.getProperty(dot, "y"));
+        if (under) setMode(under);
+      }, 60);
+    };
     const leave = () => gsap.set([dot, ring, label], { visibility: "hidden" });
 
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", scroll, { passive: true });
     root.addEventListener("pointerleave", leave);
     return () => {
+      clearTimeout(waiting);
       root.classList.remove("has-cursor");
+      window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
     };
