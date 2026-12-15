@@ -1,5 +1,5 @@
 const Logo = () => (
-  <span className="inline-flex items-center gap-2.5 text-xl font-extrabold leading-none tracking-tight">
+  <span className="inline-flex items-center gap-2.5 text-xl max-[359px]:gap-1.5 max-[359px]:text-base font-extrabold leading-none tracking-tight">
     <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
       <path
         d="M25 9.5a11 11 0 1 0 0 13"
