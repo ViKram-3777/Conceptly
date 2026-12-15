@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import Logo from "../components/Logo";
 import Magnetic from "../components/Magnetic";
 import { gsap, scrollToId, useFinePointer, useInView, useReducedMotion } from "../lib/motion";
 
@@ -66,6 +67,11 @@ const StretchyWords = () => {
 };
 
 const Closing = () => {
+  const go = (id) => (event) => {
+    event.preventDefault();
+    scrollToId(id);
+  };
+
   return (
     <>
       <section aria-label="Start building" className="overflow-hidden bg-tangerine py-28 text-ink md:py-36">
@@ -88,6 +94,28 @@ const Closing = () => {
           </div>
         </div>
       </section>
+      <footer className="bg-ink py-12 text-fog md:py-16">
+        <div className="shell flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-md">
+            <Logo />
+            <p className="mt-5 leading-relaxed">
+              There isn&apos;t a single photo or video on this site. Your own device draws everything you see, with
+              React, GSAP, Lenis and three.js.
+            </p>
+          </div>
+          <nav aria-label="Footer" className="-mx-3 flex flex-wrap font-semibold">
+            {[
+              ["explore", "Explore"],
+              ["build", "Build it"],
+              ["top", "Back to top"],
+            ].map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={go(id)} className="px-3 py-3 underline-offset-4 hover:underline">
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </footer>
     </>
   );
 };
