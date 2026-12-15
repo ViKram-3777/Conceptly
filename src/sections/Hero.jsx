@@ -178,7 +178,7 @@ const Hero = ({ onProgress, ready }) => {
 
       <div className="shell pointer-events-none relative flex h-full flex-col justify-between pb-8 pt-24 md:pt-32">
         <div className="max-w-[21rem] md:portrait:max-w-xl landscape:max-lg:max-w-[14rem]">
-          <h1 className="hero-in display text-[2rem] md:portrait:text-[2.75rem] landscape:max-lg:text-[1.75rem] lg:text-[2.25rem] xl:text-[2.75rem]">
+          <h1 className="hero-in display text-[2rem] max-[359px]:text-[1.6rem] md:portrait:text-[2.75rem] landscape:max-lg:text-[1.75rem] lg:text-[2.25rem] xl:text-[2.75rem]">
             Explore technology. See what it can build.
           </h1>
           <p className="hero-in mt-4 hidden text-balance font-medium lg:landscape:block">
