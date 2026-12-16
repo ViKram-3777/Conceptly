@@ -18,7 +18,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-const SHAPES = [
+export const SHAPES = [
   () => new TorusKnotGeometry(0.86, 0.31, 180, 28),
   () => new IcosahedronGeometry(1.35, 0),
   () => new TorusGeometry(0.95, 0.45, 36, 72),
@@ -32,10 +32,17 @@ const WIRES = [
   () => new RoundedBoxGeometry(1.8, 1.8, 1.8, 2, 0.3),
 ];
 
-const FINISHES = {
+export const FINISHES = {
   clay: { color: "#FF5A1F", roughness: 0.75, metalness: 0 },
   chrome: { color: "#E4E9EE", roughness: 0.08, metalness: 1 },
   wire: null,
+};
+
+export const outlineOf = (index) => {
+  const source = WIRES[index]();
+  const edges = new EdgesGeometry(source, 1);
+  source.dispose();
+  return edges;
 };
 
 export const createSolidStage = (canvas) => {
@@ -54,15 +61,9 @@ export const createSolidStage = (canvas) => {
   sun.position.set(-3, 4, 5);
   scene.add(sun);
 
-  const outline = (index) => {
-    const source = WIRES[index]();
-    const edges = new EdgesGeometry(source, 1);
-    source.dispose();
-    return edges;
-  };
   const material = new MeshStandardMaterial(FINISHES.clay);
   const solid = new Mesh(SHAPES[0](), material);
-  const wire = new LineSegments(outline(0), new LineBasicMaterial({ color: "#E4E9EE" }));
+  const wire = new LineSegments(outlineOf(0), new LineBasicMaterial({ color: "#E4E9EE" }));
   wire.visible = false;
   solid.rotation.set(0.5, 0.4, 0);
   scene.add(solid, wire);
@@ -89,7 +90,7 @@ export const createSolidStage = (canvas) => {
       solid.geometry.dispose();
       wire.geometry.dispose();
       solid.geometry = SHAPES[index]();
-      wire.geometry = outline(index);
+      wire.geometry = outlineOf(index);
       material.flatShading = index === 1;
       material.needsUpdate = true;
       pop = this.still ? 1 : 0.55;
