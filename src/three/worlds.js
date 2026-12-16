@@ -190,14 +190,16 @@ const twistedBand = (along, across) => {
   return geometry;
 };
 
-const looping = (group, lite) => {
+const looping = (group, lite, flat) => {
   const flow = { value: 0 };
   const material = plastic("#ffffff", 0.2);
   material.defines = { USE_UV: "" };
   material.side = 2;
+  const stripes = [FOG, TANGERINE, INK].map((c) => new Color(c));
+  material.userData = { flow, stripes }; // read by painter.js
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uFlow = flow;
-    shader.uniforms.uStripes = { value: [FOG, TANGERINE, INK].map((c) => new Color(c)) };
+    shader.uniforms.uStripes = { value: stripes };
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float uFlow;\nuniform vec3 uStripes[3];")
       .replace(
@@ -210,7 +212,8 @@ const looping = (group, lite) => {
          diffuseColor.rgb = stripe;`
       );
   };
-  const mesh = new Mesh(twistedBand(lite ? 200 : 360, lite ? 24 : 40), material);
+  const band = flat ? twistedBand(288, 8) : twistedBand(lite ? 200 : 360, lite ? 24 : 40);
+  const mesh = new Mesh(band, material);
   group.add(mesh);
 
   let travelled = 0;
@@ -285,7 +288,7 @@ export const WORLD_SETUP = [
   { word: "SHAPE", ground: PETAL, ink: TANGERINE, build: shaping },
 ];
 
-export const createWorld = ({ word, ground, ink, build }, { lite, environment }) => {
+export const createWorld = ({ word, ground, ink, build }, { lite, flat, environment = null }) => {
   const scene = new Scene();
   scene.background = new Color(ground);
   scene.environment = environment;
@@ -297,7 +300,7 @@ export const createWorld = ({ word, ground, ink, build }, { lite, environment })
 
   const group = new Group();
   scene.add(group);
-  const animate = build(group, lite);
+  const animate = build(group, lite, flat);
 
   const sign = new Mesh(
     new PlaneGeometry(1, 1),
