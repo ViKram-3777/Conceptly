@@ -337,7 +337,9 @@ export const createWorld = ({ word, ground, ink, build }, { lite, flat, environm
       const textWidth = (350 / height) * frontHeight;
       const room = condensed
         ? frontWidth * (frontWidth * height > 600 * frontHeight || height < 700 ? 0.72 : 1.12)
-        : frontWidth - textWidth * 1.5;
+        : aspect < 1.25
+          ? frontWidth * 0.55 // nearly square windows: the ring may tuck in behind the text a little
+          : frontWidth - textWidth * 1.5;
       group.scale.setScalar(Math.min(0.92, Math.max(0.35, room / 5.4)));
     },
     update(time, pointer) {
