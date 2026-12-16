@@ -105,6 +105,57 @@ export const buildParts = () => {
   return parts;
 };
 
+// The camera flight, the changing sky and the traffic
+export const createTrip = () => {
+  const camera = new PerspectiveCamera(34, 1, 0.5, 120);
+  const from = new Vector3(0, 27, 19);
+  const to = new Vector3(13, 7.5, 21);
+  const look = new Vector3();
+  const sketch = new Color("#0F4D3F");
+  const day = new Color("#8FC7FF");
+  const random = seeded(5);
+  const cars = Array.from({ length: 34 }, (_, index) => ({
+    index,
+    street: (Math.floor(random() * LOTS * 2) - LOTS + 0.5) * SPACING,
+    alongX: index % 2 === 0,
+    offset: random() * 60,
+    speed: 1.6 + random() * 1.8,
+  }));
+  const span = (LOTS * 2 + 2) * SPACING;
+  let distance = 1;
+
+  return {
+    camera,
+    background: sketch.clone(),
+    near: 26,
+    far: 62,
+    resize(width, height) {
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      distance = MathUtils.clamp(1.35 / camera.aspect, 1, 1.45);
+      this.near = 26 * distance;
+      this.far = 62 * distance;
+    },
+    // Moves everything for progress p and returns where the sweep line is
+    move(time, p) {
+      const ease = p * p * (3 - 2 * p);
+      camera.position.lerpVectors(from, to, ease).multiplyScalar(distance);
+      camera.position.applyAxisAngle(camera.up, Math.sin(time * 0.15) * 0.08 + ease * 0.25);
+      camera.lookAt(look.set(0, MathUtils.lerp(0, 3.2, ease), 0));
+      this.background.lerpColors(sketch, day, MathUtils.smoothstep(p, 0.3, 0.85));
+      return MathUtils.lerp(-24, 130, p < 0.8 ? (p / 0.8) * 0.3 : 0.3 + ((p - 0.8) / 0.2) ** 2 * 0.7);
+    },
+    cars(time) {
+      return cars.map(({ index, street, alongX, offset, speed }) => {
+        const along = ((offset + time * speed) % span) - span / 2;
+        return alongX
+          ? { index, alongX, x: along, z: street + 0.25 }
+          : { index, alongX, x: street - 0.25, z: along };
+      });
+    },
+  };
+};
+
 // Adds "only draw the part behind (or ahead of) the sweep line" to a built-in material
 const sweepable = (material, reveal, { behind, windows }) => {
   material.onBeforeCompile = (shader) => {
@@ -157,11 +208,11 @@ export const createTownStage = (canvas) => {
   renderer.shadowMap.needsUpdate = true;
 
   const reveal = { value: -20 };
-  const sketch = new Color("#0F4D3F");
-  const day = new Color("#8FC7FF");
+  const trip = createTrip();
+  const { camera } = trip;
   const scene = new Scene();
-  scene.background = sketch.clone();
-  scene.fog = new Fog(sketch.clone(), 26, 62);
+  scene.background = trip.background;
+  scene.fog = new Fog(trip.background.clone(), trip.near, trip.far);
 
   const parts = buildParts();
   const solid = mergeGeometries(parts.map((part) => part.solid));
@@ -184,20 +235,14 @@ export const createTownStage = (canvas) => {
   scene.add(town, lines, ground);
 
   // Cars drive along the streets between the lots
-  const random = seeded(5);
-  const cars = Array.from({ length: 34 }, (_, i) => ({
-    street: (Math.floor(random() * LOTS * 2) - LOTS + 0.5) * SPACING,
-    alongX: i % 2 === 0,
-    offset: random() * 60,
-    speed: 1.6 + random() * 1.8,
-  }));
+  const total = trip.cars(0).length;
   const fleet = new InstancedMesh(
     new BoxGeometry(0.62, 0.3, 0.3).translate(0, 0.17, 0),
     sweepable(new MeshLambertMaterial({ color: "#ffffff" }), reveal, { behind: true }),
-    cars.length
+    total
   );
   const carColors = ["#FF5A1F", "#FFFFFF", "#10131A", "#FFB3D1"].map((c) => new Color(c));
-  cars.forEach((_, i) => fleet.setColorAt(i, carColors[i % carColors.length]));
+  for (let i = 0; i < total; i++) fleet.setColorAt(i, carColors[i % carColors.length]);
   fleet.frustumCulled = false;
   scene.add(fleet);
   const matrix = new Matrix4();
@@ -212,40 +257,21 @@ export const createTownStage = (canvas) => {
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 70 });
   scene.add(sun);
 
-  const camera = new PerspectiveCamera(34, 1, 0.5, 120);
-  const from = new Vector3(0, 27, 19);
-  const to = new Vector3(13, 7.5, 21);
-  const look = new Vector3();
-  let distance = 1;
-
   return {
     progress: 0, // 0 = sketch from above, 1 = finished town at eye level
     resize(width, height) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      distance = MathUtils.clamp(1.35 / camera.aspect, 1, 1.45);
-      scene.fog.near = 26 * distance;
-      scene.fog.far = 62 * distance;
+      trip.resize(width, height);
+      scene.fog.near = trip.near;
+      scene.fog.far = trip.far;
     },
     render(time) {
-      const p = this.progress;
-      reveal.value = MathUtils.lerp(-24, 130, p < 0.8 ? (p / 0.8) * 0.3 : 0.3 + ((p - 0.8) / 0.2) ** 2 * 0.7);
-      const ease = p * p * (3 - 2 * p);
-      camera.position.lerpVectors(from, to, ease).multiplyScalar(distance);
-      const swing = Math.sin(time * 0.15) * 0.08 + ease * 0.25;
-      camera.position.applyAxisAngle(camera.up, swing);
-      camera.lookAt(look.set(0, MathUtils.lerp(0, 3.2, ease), 0));
-      scene.background.lerpColors(sketch, day, MathUtils.smoothstep(p, 0.3, 0.85));
-      scene.fog.color.copy(scene.background);
-
-      const span = (LOTS * 2 + 2) * SPACING;
-      cars.forEach((car, i) => {
-        const along = ((car.offset + time * car.speed) % span) - span / 2;
-        if (car.alongX) matrix.makeRotationY(0).setPosition(along, 0, car.street + 0.25);
-        else matrix.makeRotationY(Math.PI / 2).setPosition(car.street - 0.25, 0, along);
-        fleet.setMatrixAt(i, matrix);
+      reveal.value = trip.move(time, this.progress);
+      scene.fog.color.copy(trip.background);
+      trip.cars(time).forEach((car) => {
+        matrix.makeRotationY(car.alongX ? 0 : Math.PI / 2).setPosition(car.x, 0, car.z);
+        fleet.setMatrixAt(car.index, matrix);
       });
       fleet.instanceMatrix.needsUpdate = true;
       renderer.render(scene, camera);
