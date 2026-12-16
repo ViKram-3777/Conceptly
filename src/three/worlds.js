@@ -333,7 +333,7 @@ export const createWorld = ({ word, ground, ink, build }, { lite, environment })
       const frontWidth = frontHeight * aspect;
       const textWidth = (350 / height) * frontHeight;
       const room = condensed
-        ? frontWidth * (frontWidth * height > 600 * frontHeight ? 0.72 : 1.12)
+        ? frontWidth * (frontWidth * height > 600 * frontHeight || height < 700 ? 0.72 : 1.12)
         : frontWidth - textWidth * 1.5;
       group.scale.setScalar(Math.min(0.92, Math.max(0.35, room / 5.4)));
     },
