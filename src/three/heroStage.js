@@ -209,6 +209,7 @@ export const createHeroStage = async (canvas, { lite, onProgress }) => {
       portal.dispose();
       environment.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // give the graphics connection back at once
     },
   };
 };

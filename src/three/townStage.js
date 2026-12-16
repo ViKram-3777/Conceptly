@@ -251,6 +251,7 @@ export const createTownStage = (canvas) => {
       fleet.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // give the graphics connection back at once
     },
   };
 };

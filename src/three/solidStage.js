@@ -122,6 +122,7 @@ export const createSolidStage = (canvas) => {
       material.dispose();
       environment.dispose();
       renderer.dispose();
+      renderer.forceContextLoss(); // give the graphics connection back at once
     },
   };
 };
