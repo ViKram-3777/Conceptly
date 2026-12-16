@@ -47,10 +47,12 @@ const paint = (geometry, color, windows = 0) => {
   return plain;
 };
 
-const buildTown = () => {
+// One entry per lot, so the 2D version can paint them one by one
+export const buildParts = () => {
   const random = seeded(29);
-  const solids = [];
-  const edges = [];
+  const parts = [];
+  let solids;
+  let edges;
   const add = (geometry, color, windows) => {
     edges.push(new EdgesGeometry(geometry, 25));
     solids.push(paint(geometry, color, windows));
@@ -58,6 +60,8 @@ const buildTown = () => {
 
   for (let x = -LOTS; x <= LOTS; x++) {
     for (let z = -LOTS; z <= LOTS; z++) {
+      solids = [];
+      edges = [];
       const px = x * SPACING;
       const pz = z * SPACING;
       const roll = random();
@@ -95,9 +99,10 @@ const buildTown = () => {
           add(new BoxGeometry(1.1, top, 1.1).translate(px, height + top / 2, pz), color, 1);
         }
       }
+      parts.push({ solid: mergeGeometries(solids), outline: mergeGeometries(edges), lot: [px, pz] });
     }
   }
-  return { solid: mergeGeometries(solids), outline: mergeGeometries(edges) };
+  return parts;
 };
 
 // Adds "only draw the part behind (or ahead of) the sweep line" to a built-in material
@@ -158,7 +163,9 @@ export const createTownStage = (canvas) => {
   scene.background = sketch.clone();
   scene.fog = new Fog(sketch.clone(), 26, 62);
 
-  const { solid, outline } = buildTown();
+  const parts = buildParts();
+  const solid = mergeGeometries(parts.map((part) => part.solid));
+  const outline = mergeGeometries(parts.map((part) => part.outline));
   const town = new Mesh(
     solid,
     sweepable(new MeshLambertMaterial({ vertexColors: true }), reveal, { behind: true, windows: true })
