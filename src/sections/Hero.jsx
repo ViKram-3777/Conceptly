@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Magnetic from "../components/Magnetic";
 import { gsap, prefersReducedMotion, scrollToId, useReducedMotion } from "../lib/motion";
 import { blip } from "../lib/sound";
+import { MAX_LOSSES, startStage } from "../lib/useStage";
 
 const SCENES = [
   { word: "Think", line: "Machines that learn from examples.", text: "#10131A" },
@@ -18,8 +19,10 @@ const Hero = ({ onProgress, ready }) => {
   const tileRef = useRef(null);
   const stageRef = useRef(null);
   const busyRef = useRef(false);
+  const changeRef = useRef(null);
   const [scene, setScene] = useState(0);
   const [broken, setBroken] = useState(false);
+  const [losses, setLosses] = useState(0);
   const reduced = useReducedMotion();
   const next = SCENES[(scene + 1) % SCENES.length];
 
@@ -33,22 +36,30 @@ const Hero = ({ onProgress, ready }) => {
     const root = rootRef.current;
 
     const start = async () => {
-      const [{ createHeroStage }] = await Promise.all([
-        import("../three/heroStage"),
-        document.fonts.load('900 100px "Archivo Variable"', "THINK"),
-      ]);
-      if (cancelled) return;
-      onProgress(0.35);
-      // A fresh canvas each time: a disposed WebGL context can't be reused
-      const canvas = document.createElement("canvas");
-      canvas.className = "absolute inset-0 size-full";
-      const stage = await createHeroStage(canvas, {
-        lite: window.innerWidth < 768,
-        onProgress: (share) => !cancelled && onProgress(0.35 + share * 0.65),
+      const fonts = document.fonts.load('900 100px "Archivo Variable"', "THINK");
+      const { canvas, stage } = await startStage({
+        create: async (target, options) => {
+          const [{ createHeroStage }] = await Promise.all([import("../three/heroStage"), fonts]);
+          if (!cancelled) onProgress(0.35);
+          return createHeroStage(target, options);
+        },
+        createFlat: async () => {
+          const [{ createFlatHeroStage }] = await Promise.all([import("../three/flatHeroStage"), fonts]);
+          return createFlatHeroStage;
+        },
+        flat: losses >= MAX_LOSSES,
+        options: {
+          lite: window.innerWidth < 768,
+          onProgress: (share) => !cancelled && onProgress(0.35 + share * 0.65),
+        },
+        onLost: () => !cancelled && setLosses(losses + 1),
       });
       if (cancelled) return stage.dispose();
       canvasRef.current.replaceChildren(canvas);
       stageRef.current = stage;
+      // A restarted stage begins with the first scene and no transition running
+      busyRef.current = false;
+      setScene(0);
 
       let visible = true;
       const resize = () => {
@@ -88,6 +99,7 @@ const Hero = ({ onProgress, ready }) => {
         watcher.disconnect();
         root.removeEventListener("pointermove", move);
         gsap.ticker.remove(tick);
+        changeRef.current?.kill();
         gsap.killTweensOf(stage.tile);
         stage.dispose();
         stageRef.current = null;
@@ -97,7 +109,7 @@ const Hero = ({ onProgress, ready }) => {
     start().catch((error) => {
       if (cancelled) return;
       console.warn("3D hero unavailable, showing the plain version.", error);
-      setBroken(true);
+      setBroken(true); // even 2D failed, so leave plain type
       onProgress(1);
     });
 
@@ -105,7 +117,7 @@ const Hero = ({ onProgress, ready }) => {
       cancelled = true;
       cleanup();
     };
-  }, [onProgress]);
+  }, [onProgress, losses]);
 
   // Entrance, once the loader has cleared
   useEffect(() => {
@@ -134,7 +146,7 @@ const Hero = ({ onProgress, ready }) => {
     const size = stage.tile.size;
     const world = stage.worlds[upcoming];
     stage.beginExpand();
-    gsap
+    changeRef.current = gsap
       .timeline({
         onComplete: () => {
           busyRef.current = false;
