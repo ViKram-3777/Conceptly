@@ -4,11 +4,13 @@ import { blip } from "../lib/sound";
 import { useStage } from "../lib/useStage";
 
 const load = () => import("../three/solidStage").then((module) => module.createSolidStage);
+const loadFlat = () =>
+  import("../three/flatSolidStage").then((module) => module.createFlatSolidStage);
 const SHAPES = ["Knot", "Gem", "Ring", "Cube"];
 const FINISHES = ["clay", "chrome", "wire"];
 
 const SolidDemo = () => {
-  const { holderRef, stageRef, status } = useStage(load);
+  const { holderRef, stageRef, status } = useStage(load, loadFlat);
   const reduced = useReducedMotion();
   const last = useRef(null);
   const [shape, setShape] = useState(0);
@@ -54,10 +56,14 @@ const SolidDemo = () => {
         onPointerMove={move}
         onPointerUp={release}
         onPointerCancel={release}
-        className="h-0 min-h-[16rem] flex-1 touch-pan-y rounded-2xl"
+        className="relative h-0 min-h-[16rem] flex-1 touch-pan-y rounded-2xl"
       />
-      {status === "failed" && <p className="text-sm">This demo needs WebGL, which is turned off here.</p>}
-      <div className={`flex flex-wrap gap-2 text-sm font-bold ${status === "failed" ? "hidden" : ""}`}>
+      {status.startsWith("flat") && (
+        <p className="text-sm">
+          Your browser has 3D graphics (WebGL) switched off, so this is drawn in a simpler way.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2 text-sm font-bold">
         <button
           type="button"
           className="rounded-xl bg-fog px-3.5 py-3 leading-none text-ink hover:bg-white"
