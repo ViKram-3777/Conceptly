@@ -7,10 +7,16 @@ import { gsap, prefersReducedMotion, useInView } from "./motion";
 export const useStage = (load) => {
   const [holderRef, near] = useInView("60% 0px");
   const stageRef = useRef(null);
+  const [wanted, setWanted] = useState(false);
   const [status, setStatus] = useState("idle");
 
+  // Once started, a stage stays: opening a new WebGL connection on every visit uses them up
   useEffect(() => {
-    if (!near) return;
+    if (near) setWanted(true);
+  }, [near]);
+
+  useEffect(() => {
+    if (!wanted) return;
     const holder = holderRef.current;
     let cancelled = false;
     let cleanup = () => {};
@@ -59,7 +65,7 @@ export const useStage = (load) => {
       cancelled = true;
       cleanup();
     };
-  }, [near, load, holderRef]);
+  }, [wanted, load, holderRef]);
 
   return { holderRef, stageRef, status };
 };
