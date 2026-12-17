@@ -38,7 +38,8 @@ The fonts are Archivo and Martian Mono, both under the SIL Open Font License.
 
 - 3D code downloads only when it is needed, and scenes pause when they are off screen.
 - With "reduce motion" switched on, the page stays fully usable without the moving effects.
-- Without WebGL, the hero falls back to flat colour and type.
+- Without WebGL, the same 3D scenes are drawn on a 2D canvas (`src/three/painter.js` and the `flat*` files).
+  If the browser drops WebGL while the page is open, the scenes restart by themselves.
 - An app made in the playground is stored in its link and nowhere else.
 
 ### Add a block to the playground
